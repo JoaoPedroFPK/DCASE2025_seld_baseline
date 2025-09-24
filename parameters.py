@@ -11,12 +11,12 @@ Date: January 2025
 params = {
 
     # choose task
-    'modality': 'audio_visual',  # 'audio' or 'audio_visual'
+    'modality': 'audio',  # 'audio' or 'audio_visual'
     'net_type': 'SELDnet',
 
     # data params
-    'root_dir': '../DCASE2025_SELD_dataset',  # parent directory containing the audio, video and labels directory
-    'feat_dir': '../DCASE2025_SELD_dataset/features',  # store extracted features here
+    'root_dir': '/Users/joaopedroferreirapereira/Documents/GitHub/DCASE2025_seld_baseline/DCASE2025_SELD_dataset',  # parent directory containing the audio, video and labels directory
+    'feat_dir': '/Users/joaopedroferreirapereira/Documents/GitHub/DCASE2025_seld_baseline/DCASE2025_SELD_dataset/features',  # store extracted features here
 
     'log_dir': 'logs',  # save all logs here like loss and metrics
     'checkpoints_dir': 'checkpoints',  # save trained model checkpoints and config
@@ -33,19 +33,19 @@ params = {
     'resnet_feature_size': 49,  # (7,7) feature_map for every frame from resnet
 
     # model params
-    'nb_conv_blocks': 3,
-    'nb_conv_filters': 64,
+    'nb_conv_blocks': 2,
+    'nb_conv_filters': 32,
     'f_pool_size': [4, 4, 2],
     't_pool_size': [5, 1, 1],
     'dropout': 0.05,
 
-    'rnn_size': 128,
-    'nb_rnn_layers': 2,
+    'rnn_size': 8,
+    'nb_rnn_layers': 1,
 
-    'nb_self_attn_layers': 2,
-    'nb_attn_heads': 8,
+    'nb_self_attn_layers': 1,
+    'nb_attn_heads': 4,
 
-    'nb_transformer_layers': 2,
+    'nb_transformer_layers': 1,
 
     'nb_fnn_layers': 1,
     'fnn_size':128,
@@ -59,8 +59,8 @@ params = {
     'thresh_unify': 15,
 
     # training params
-    'nb_epochs': 200,
-    'batch_size': 256,
+    'nb_epochs': 2,
+    'batch_size': 16,
     'nb_workers': 0,
     'shuffle': True,
 
@@ -69,7 +69,7 @@ params = {
     'weight_decay': 0,
 
     # folds for training, testing
-    'dev_train_folds': ['fold1', 'fold3'],  # 'fold1' is the synthetic training data. You can skip that if you do not use the synthetic data to train.
+    'dev_train_folds': ['fold3'],  # quick sanity run on a single fold
     'dev_test_folds': ['fold4'],
 
     # metric params
@@ -83,4 +83,7 @@ params = {
     'use_jackknife': False,               # If True, uses jackknife to calc results of the best model on test/eval set.
                                           # CAUTION: Too slow to use jackknife
 
+    # fast-run controls
+    'max_train_batches': 5,
+    'max_val_batches': 2,
 }

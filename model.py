@@ -53,7 +53,8 @@ class SELDModel(nn.Module):
                                               dropout=params['dropout']))
 
         # GRU layers
-        self.gru_input_dim = params['nb_conv_filters'] * int(np.floor(params['nb_mels'] / np.prod(params['f_pool_size'])))
+        f_pool_total = int(np.prod(self.params['f_pool_size'][:self.params['nb_conv_blocks']]))
+        self.gru_input_dim = self.params['nb_conv_filters'] * int(np.floor(self.params['nb_mels'] / f_pool_total))
         self.gru = torch.nn.GRU(input_size=self.gru_input_dim, hidden_size=params['rnn_size'], num_layers=params['nb_rnn_layers'],
                                 batch_first=True, dropout=params['dropout'], bidirectional=True)
 

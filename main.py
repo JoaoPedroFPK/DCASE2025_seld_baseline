@@ -48,6 +48,10 @@ def train_epoch(seld_model, dev_train_iterator, optimizer, seld_loss):
         # Track loss
         train_loss_per_epoch += loss.item()
 
+        # Fast-run: stop after a few batches if configured
+        if 'max_train_batches' in params and params['max_train_batches'] and (i + 1) >= params['max_train_batches']:
+            break
+
     avg_train_loss = train_loss_per_epoch / len(dev_train_iterator)
     return avg_train_loss
 
@@ -77,6 +81,9 @@ def val_epoch(seld_model, dev_test_iterator, seld_loss, seld_metrics, output_dir
 
             # save predictions to csv files for metric calculations
             utils.write_logits_to_dcase_format(logits, params, output_dir, dev_test_iterator.dataset.label_files[j * params['batch_size']: (j + 1) * params['batch_size']])
+            # Fast-run: stop after a few batches if configured
+            if 'max_val_batches' in params and params['max_val_batches'] and (j + 1) >= params['max_val_batches']:
+                break
         avg_val_loss = val_loss_per_epoch / len(dev_test_iterator)
 
         metric_scores = seld_metrics.get_SELD_Results(pred_files_path=os.path.join(output_dir, 'dev-test'), is_jackknife=is_jackknife)
@@ -104,10 +111,10 @@ def main():
 
     # Set up dev_train and dev_test data iterator
     dev_train_dataset = DataGenerator(params=params, mode='dev_train')
-    dev_train_iterator = DataLoader(dataset=dev_train_dataset, batch_size=params['batch_size'], num_workers=params['nb_workers'], shuffle=params['shuffle'], drop_last=True)
+    dev_train_iterator = DataLoader(dataset=dev_train_dataset, batch_size=params['batch_size'], num_workers=max(2, params['nb_workers']), shuffle=params['shuffle'], drop_last=True, pin_memory=(device.startswith('cuda')))
 
     dev_test_dataset = DataGenerator(params=params, mode='dev_test')
-    dev_test_iterator = DataLoader(dataset=dev_test_dataset, batch_size=params['batch_size'], num_workers=params['nb_workers'], shuffle=False, drop_last=False)
+    dev_test_iterator = DataLoader(dataset=dev_test_dataset, batch_size=params['batch_size'], num_workers=max(2, params['nb_workers']), shuffle=False, drop_last=False, pin_memory=(device.startswith('cuda')))
 
     # create model, optimizer, loss and metrics
     seld_model = SELDModel(params=params).to(device)
@@ -168,7 +175,10 @@ def main():
 
 
 if __name__ == '__main__':
-    device = 'cuda:0' if torch.cuda.is_available() else 'cpu'
+    if torch.backends.mps.is_available():
+        device = 'mps'
+    else:
+        device = 'cuda:0' if torch.cuda.is_available() else 'cpu'
     restore_from_checkpoint = False
     initial_checkpoint_path = 'checkpoints/SELDnet_audio_visual_multiACCDOA_20250331_173131'
 
